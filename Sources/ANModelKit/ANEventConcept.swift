@@ -18,6 +18,8 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 	public var medication: ANMedicationConcept?
 	/// The dose concept involved in the event (optional)
 	public var dose: ANDoseConcept?
+	/// Snapshot of the medication conversion used when recording the event.
+	public var friendlyDoseConversion: ANFriendlyDoseConversion?
 	/// The date of the event
 	public var date: Date
 	/// Optional note associated with the event
@@ -41,19 +43,36 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 		date: Date = Date(),
 		note: String? = nil,
 		scheduledDoseAmount: Double? = nil,
-		scheduledDoseUnit: ANUnitConcept? = nil
+		scheduledDoseUnit: ANUnitConcept? = nil,
+		friendlyDoseConversion: ANFriendlyDoseConversion? = nil
 	) {
 		self.id = id
 		self.eventType = eventType
 		self.medication = medication
 		self.dose = dose
+		self.friendlyDoseConversion = friendlyDoseConversion
 		self.date = date
 		self.note = note
 		self.scheduledDoseAmount = scheduledDoseAmount
 		self.scheduledDoseUnit = scheduledDoseUnit
 	}
 	
-	/// Create a redacted version with medication names removed
+	public init(from decoder: Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+
+		id = try container.decode(UUID.self, forKey: .id)
+		eventType = try container.decode(ANEventType.self, forKey: .eventType)
+		medication = try container.decodeIfPresent(ANMedicationConcept.self, forKey: .medication)
+		dose = try container.decodeIfPresent(ANDoseConcept.self, forKey: .dose)
+		date = try container.decode(Date.self, forKey: .date)
+		note = try container.decodeIfPresent(String.self, forKey: .note)
+		scheduledDoseAmount = try container.decodeIfPresent(Double.self, forKey: .scheduledDoseAmount)
+		scheduledDoseUnit = try container.decodeIfPresent(ANUnitConcept.self, forKey: .scheduledDoseUnit)
+		// A malformed or unknown conversion must never prevent the event from loading.
+		friendlyDoseConversion = try? container.decodeIfPresent(ANFriendlyDoseConversion.self, forKey: .friendlyDoseConversion)
+	}
+
+	/// Create a redacted version with medication names and custom conversion labels scrubbed
 	public func redacted() -> ANEventConcept {
 		return ANEventConcept(
 			id: id,
@@ -63,7 +82,8 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 			date: date,
 			note: note,
 			scheduledDoseAmount: scheduledDoseAmount,
-			scheduledDoseUnit: scheduledDoseUnit
+			scheduledDoseUnit: scheduledDoseUnit,
+			friendlyDoseConversion: friendlyDoseConversion?.redacted()
 		)
 	}
 }

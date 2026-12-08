@@ -22,6 +22,8 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 	public var prescribedUnit: ANUnitConcept?
 	/// Prescribed Dose Amount
 	public var prescribedDoseAmount: Double?
+	/// User-configured equivalence for this medication.
+	public var friendlyDoseConversion: ANFriendlyDoseConversion?
 	/// Optional user-saved minimum interval between doses, in hours.
 	public var minimumHoursBetweenDoses: Double?
 	/// Optional maximum total quantity in any rolling 24 hours, measured in prescribedUnit.
@@ -59,7 +61,8 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 		minimumHoursBetweenDoses: Double? = nil,
 		maximumDailyDoseAmount: Double? = nil,
 		nextDoseNotificationEnabled: Bool? = nil,
-		maximumDoseAmount: Double? = nil
+		maximumDoseAmount: Double? = nil,
+		friendlyDoseConversion: ANFriendlyDoseConversion? = nil
 	) {
 		self.id = id
 		self.clinicalName = clinicalName
@@ -71,6 +74,7 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 		self.nextRefillDate = nextRefillDate
 		self.prescribedUnit = prescribedUnit
 		self.prescribedDoseAmount = prescribedDoseAmount
+		self.friendlyDoseConversion = friendlyDoseConversion
 		self.minimumHoursBetweenDoses = minimumHoursBetweenDoses
 		self.maximumDailyDoseAmount = maximumDailyDoseAmount
 		self.maximumDoseAmount = maximumDoseAmount
@@ -80,7 +84,7 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 		self.isArchived = isArchived
 	}
 	
-	/// Create a redacted version with clinical names and nicknames removed
+	/// Create a redacted version with clinical names, nicknames, and custom conversion labels scrubbed
 	public func redacted() -> ANMedicationConcept {
 		return ANMedicationConcept(
 			id: id,
@@ -99,7 +103,8 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 			minimumHoursBetweenDoses: minimumHoursBetweenDoses,
 			maximumDailyDoseAmount: maximumDailyDoseAmount,
 			nextDoseNotificationEnabled: nextDoseNotificationEnabled,
-			maximumDoseAmount: maximumDoseAmount
+			maximumDoseAmount: maximumDoseAmount,
+			friendlyDoseConversion: friendlyDoseConversion?.redacted()
 		)
 	}
 }
@@ -119,6 +124,8 @@ extension ANMedicationConcept: Codable {
 		nextRefillDate = try container.decodeIfPresent(Date.self, forKey: .nextRefillDate)
 		prescribedUnit = try container.decodeIfPresent(ANUnitConcept.self, forKey: .prescribedUnit)
 		prescribedDoseAmount = try container.decodeIfPresent(Double.self, forKey: .prescribedDoseAmount)
+		// Keep medication records readable if optional metadata is invalid or from a newer version.
+		friendlyDoseConversion = try? container.decodeIfPresent(ANFriendlyDoseConversion.self, forKey: .friendlyDoseConversion)
 		minimumHoursBetweenDoses = try container.decodeIfPresent(Double.self, forKey: .minimumHoursBetweenDoses)
 		maximumDailyDoseAmount = try container.decodeIfPresent(Double.self, forKey: .maximumDailyDoseAmount)
 		maximumDoseAmount = try container.decodeIfPresent(Double.self, forKey: .maximumDoseAmount)
@@ -143,6 +150,7 @@ extension ANMedicationConcept: Codable {
 		try container.encodeIfPresent(nextRefillDate, forKey: .nextRefillDate)
 		try container.encodeIfPresent(prescribedUnit, forKey: .prescribedUnit)
 		try container.encodeIfPresent(prescribedDoseAmount, forKey: .prescribedDoseAmount)
+		try container.encodeIfPresent(friendlyDoseConversion, forKey: .friendlyDoseConversion)
 		try container.encodeIfPresent(minimumHoursBetweenDoses, forKey: .minimumHoursBetweenDoses)
 		try container.encodeIfPresent(maximumDailyDoseAmount, forKey: .maximumDailyDoseAmount)
 		try container.encodeIfPresent(maximumDoseAmount, forKey: .maximumDoseAmount)
@@ -163,6 +171,7 @@ extension ANMedicationConcept: Codable {
 		case nextRefillDate
 		case prescribedUnit
 		case prescribedDoseAmount
+		case friendlyDoseConversion
 		case minimumHoursBetweenDoses
 		case maximumDailyDoseAmount
 		case maximumDoseAmount
