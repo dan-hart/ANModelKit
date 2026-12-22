@@ -34,6 +34,9 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 	/// Used when the actual dose differs from the scheduled dose
 	public var scheduledDoseUnit: ANUnitConcept?
 
+	/// Explicit association with a reviewed daily time. Omitted during redaction.
+	public var scheduledSlotID: UUID?
+
 	/// Initialize a new event concept
 	public init(
 		id: UUID = UUID(),
@@ -44,13 +47,15 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 		note: String? = nil,
 		scheduledDoseAmount: Double? = nil,
 		scheduledDoseUnit: ANUnitConcept? = nil,
-		friendlyDoseConversion: ANFriendlyDoseConversion? = nil
+		friendlyDoseConversion: ANFriendlyDoseConversion? = nil,
+		scheduledSlotID: UUID? = nil
 	) {
 		self.id = id
 		self.eventType = eventType
 		self.medication = medication
 		self.dose = dose
 		self.friendlyDoseConversion = friendlyDoseConversion
+		self.scheduledSlotID = scheduledSlotID
 		self.date = date
 		self.note = note
 		self.scheduledDoseAmount = scheduledDoseAmount
@@ -69,6 +74,7 @@ public struct ANEventConcept: Identifiable, Codable, Equatable, Hashable, Sendab
 		scheduledDoseAmount = try container.decodeIfPresent(Double.self, forKey: .scheduledDoseAmount)
 		scheduledDoseUnit = try container.decodeIfPresent(ANUnitConcept.self, forKey: .scheduledDoseUnit)
 		// A malformed or unknown conversion must never prevent the event from loading.
+		scheduledSlotID = try? container.decodeIfPresent(UUID.self, forKey: .scheduledSlotID)
 		friendlyDoseConversion = try? container.decodeIfPresent(ANFriendlyDoseConversion.self, forKey: .friendlyDoseConversion)
 	}
 

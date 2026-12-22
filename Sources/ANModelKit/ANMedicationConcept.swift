@@ -43,6 +43,9 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 	/// Indicates if the medication is archived/no longer being taken
 	public var isArchived: Bool
 
+	/// Optional repeating local plan. Redaction omits personal routines.
+	public var dailySchedule: ANDailyMedicationSchedule?
+
 	/// Initialize a new medication concept
 	public init(
 		id: UUID = UUID(),
@@ -62,7 +65,8 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 		maximumDailyDoseAmount: Double? = nil,
 		nextDoseNotificationEnabled: Bool? = nil,
 		maximumDoseAmount: Double? = nil,
-		friendlyDoseConversion: ANFriendlyDoseConversion? = nil
+		friendlyDoseConversion: ANFriendlyDoseConversion? = nil,
+		dailySchedule: ANDailyMedicationSchedule? = nil
 	) {
 		self.id = id
 		self.clinicalName = clinicalName
@@ -75,6 +79,7 @@ public struct ANMedicationConcept: Identifiable, Equatable, Hashable, Sendable {
 		self.prescribedUnit = prescribedUnit
 		self.prescribedDoseAmount = prescribedDoseAmount
 		self.friendlyDoseConversion = friendlyDoseConversion
+		self.dailySchedule = dailySchedule
 		self.minimumHoursBetweenDoses = minimumHoursBetweenDoses
 		self.maximumDailyDoseAmount = maximumDailyDoseAmount
 		self.maximumDoseAmount = maximumDoseAmount
@@ -125,6 +130,7 @@ extension ANMedicationConcept: Codable {
 		prescribedUnit = try container.decodeIfPresent(ANUnitConcept.self, forKey: .prescribedUnit)
 		prescribedDoseAmount = try container.decodeIfPresent(Double.self, forKey: .prescribedDoseAmount)
 		// Keep medication records readable if optional metadata is invalid or from a newer version.
+		dailySchedule = try? container.decodeIfPresent(ANDailyMedicationSchedule.self, forKey: .dailySchedule)
 		friendlyDoseConversion = try? container.decodeIfPresent(ANFriendlyDoseConversion.self, forKey: .friendlyDoseConversion)
 		minimumHoursBetweenDoses = try container.decodeIfPresent(Double.self, forKey: .minimumHoursBetweenDoses)
 		maximumDailyDoseAmount = try container.decodeIfPresent(Double.self, forKey: .maximumDailyDoseAmount)
@@ -148,6 +154,7 @@ extension ANMedicationConcept: Codable {
 		try container.encodeIfPresent(displayColorHex, forKey: .displayColorHex)
 		try container.encodeIfPresent(lastRefillDate, forKey: .lastRefillDate)
 		try container.encodeIfPresent(nextRefillDate, forKey: .nextRefillDate)
+		try container.encodeIfPresent(dailySchedule, forKey: .dailySchedule)
 		try container.encodeIfPresent(prescribedUnit, forKey: .prescribedUnit)
 		try container.encodeIfPresent(prescribedDoseAmount, forKey: .prescribedDoseAmount)
 		try container.encodeIfPresent(friendlyDoseConversion, forKey: .friendlyDoseConversion)
@@ -169,6 +176,7 @@ extension ANMedicationConcept: Codable {
 		case displayColorHex
 		case lastRefillDate
 		case nextRefillDate
+		case dailySchedule
 		case prescribedUnit
 		case prescribedDoseAmount
 		case friendlyDoseConversion
