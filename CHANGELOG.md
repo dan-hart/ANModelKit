@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Optional daily medication schedules with stable IDs, local times and validated decimal totals.
+- Optional event links to scheduled times, with independent actual and planned doses.
 - Optional `minimumHoursBetweenDoses` and `maximumDailyDoseAmount` medication fields for user-saved interval and rolling 24-hour quantity limits in the prescribed unit.
 - Optional `nextDoseNotificationEnabled` medication preference; absent values mean off.
 - Backward-compatible decoding and redaction preservation for dosing fields, with regression tests.

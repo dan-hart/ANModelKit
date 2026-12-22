@@ -114,6 +114,12 @@ These optional fields decode as `nil` from older medication JSON, remain omitted
 unset during encoding, and are preserved by `redacted()` along with existing quantities
 and units. Existing initializer calls remain source-compatible.
 
+### Optional daily schedules
+
+An `ANMedicationConcept` can carry an `ANDailyMedicationSchedule`. Each slot has an ID, local minute after midnight, and positive decimal amount. The plan requires one unit and an explicit total equal to the sum. Reuse plan and slot IDs when editing. A new plan should have a new ID.
+
+A recorded `ANEventConcept` may reference a slot using `scheduledSlotID`. Keep the planned amount and unit in `scheduledDoseAmount` and `scheduledDoseUnit`, and the actual dose in `dose`. The host app controls review, reminder permissions and scheduling. Redaction drops daily schedules and slot IDs. Older records omit the optional fields. Older writers can discard them when re-encoding.
+
 ### ANDoseConcept
 
 Represents a specific dose amount and unit:
